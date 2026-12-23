@@ -107,3 +107,4 @@ cv.onpointerdown=e=>{down=1;cx.beginPath();cx.moveTo(...pt(e))};cv.onpointermove
 function show(){let v=location.hash.slice(1);if(!$('section#'+(v||'home'))||(['room','prejoin','invite'].includes(v)&&!R.code))v='home';v=v||'home';all('section').forEach(s=>s.hidden=s.id!==v);$('#menuBtn').hidden=v!=='room';$('#authBtn').hidden=v==='room';$('#menu').hidden=$('#private').hidden=$('#ask').hidden=true;$('#title').textContent=R.name+' (code '+R.code+')';if(!['room','prejoin'].includes(v))reset();window.scrollTo(0,0)}
 onhashchange=show;voices();if(window.speechSynthesis)speechSynthesis.onvoiceschanged=voices;pick(0);sync();show();
 </script></body></html>
+<!-- GitHub Pages deployment test -->

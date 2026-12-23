@@ -1,110 +1,82 @@
 <!doctype html>
 <html lang="en"><head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>StudyBubble</title>
-<meta name="claude:search" content="A frontend prototype of a virtual tuition and group study room with a cute robot tutor. You can create a room, try your camera and microphone, use a timer and whiteboard. Soft pastel design.">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{color-scheme:light;--ink:#333;--cream:#FFF9F2;--lav:#EDE5FF;--pink:#FFE6EF;--peach:#FFE9D6;--mint:#DDF5E8;--sky:#E4F1FF;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-*{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:var(--cream);color:var(--ink);font:500 16px/1.5 Nunito,system-ui,sans-serif}
-header,main{max-width:760px;margin:auto;padding:12px 16px}
-header{display:flex;justify-content:space-between;align-items:center}
-h1,h2,h3,b{font-weight:800}h1,h2{text-align:center;line-height:1.2}
-button,input,select{font:800 16px Nunito,system-ui,sans-serif;color:var(--ink);border-radius:99px;border:2px solid #d9ccff;padding:10px 18px;background:#fff}
-button{cursor:pointer;transition:transform .15s}button:hover{transform:translateY(-2px)}
-.go{background:var(--lav)}.on{background:var(--mint)}
-.stack{display:flex;flex-direction:column;gap:12px;max-width:420px;margin:auto}
-.card{background:#fff;border-radius:28px;padding:18px;box-shadow:0 8px 24px #b9a8e833;margin-bottom:14px}
-.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+:root{color-scheme:light;--ink:#333;--cream:#FFF9F2;--lav:#EDE5FF;--pink:#FFE6EF;--peach:#FFE9D6;--mint:#DDF5E8;--sky:#E4F1FF;box-sizing:border-box}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--cream);color:var(--ink);font:500 16px/1.5 Nunito,system-ui,sans-serif}
+header,main{max-width:760px;margin:auto;padding:12px 16px}header{display:flex;justify-content:space-between;align-items:center}h1,h2,h3,b{font-weight:800}h1,h2{text-align:center;line-height:1.2}
+button,input,select{font:800 16px Nunito,system-ui,sans-serif;color:var(--ink);border-radius:99px;border:2px solid #d9ccff;padding:10px 18px;background:#fff}button{cursor:pointer;transition:transform .15s}button:hover{transform:translateY(-2px)}button:disabled{opacity:.5;cursor:wait}.go{background:var(--lav)}.on{background:var(--mint)}
+.stack{display:flex;flex-direction:column;gap:12px;max-width:420px;margin:auto}.card{background:#fff;border-radius:28px;padding:18px;box-shadow:0 8px 24px #b9a8e833;margin-bottom:14px}.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .cloudframe{background:var(--sky);padding:48px 30px;text-align:center;mask:radial-gradient(circle closest-side,#000 97%,#0000) 0 0/32px 32px round,linear-gradient(#000 0 0) center/calc(100% - 32px) calc(100% - 32px) no-repeat}
-.clouds{display:flex;flex-wrap:wrap;gap:36px;justify-content:center;margin-top:36px}
-.cloud{position:relative;isolation:isolate;border:0;padding:20px 30px;background:var(--pink);min-width:200px}
-.cloud::before,.cloud::after{content:"";position:absolute;z-index:-1;background:inherit;border-radius:50%;width:66px;height:66px;top:-20px;left:30px}
-.cloud::after{width:80px;height:80px;top:-14px;left:auto;right:28px;bottom:auto}.cloud.b{background:var(--peach)}
-.tutors{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tutors button{border-radius:20px;padding:8px;font-size:13px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.tile{aspect-ratio:4/3;border-radius:50%;background:var(--lav);display:grid;place-items:center;overflow:hidden;position:relative;text-align:center;font-size:13px}
-video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
-.tile span{position:absolute;bottom:8px;background:#fffd;border-radius:99px;padding:2px 10px}
-.ctl button{font-size:13px;padding:8px 12px}
-.bot{width:150px;display:block;margin:auto}.talk .mouth{animation:m .25s infinite alternate}@keyframes m{to{transform:translateY(3px)}}
-canvas{width:100%;background:#fff;border:2px dashed #d9ccff;border-radius:20px;touch-action:none}
-pre{background:var(--sky);padding:10px;border-radius:14px;overflow:auto}td{border:1px solid #d9ccff;padding:4px 10px}
-#menu{position:absolute;right:16px;z-index:3;width:230px}
-.modal{position:fixed;inset:0;background:#3336;display:grid;place-items:center;padding:16px;z-index:5}.modal .card{max-width:360px;text-align:center}
-#toast{position:fixed;left:16px;right:16px;bottom:0;margin-bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--peach);border-radius:20px;padding:12px;text-align:center;z-index:9}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.clouds{display:flex;flex-wrap:wrap;gap:36px;justify-content:center;margin-top:36px}.cloud{position:relative;isolation:isolate;border:0;padding:20px 30px;background:var(--pink);min-width:200px}.cloud:before,.cloud:after{content:"";position:absolute;z-index:-1;background:inherit;border-radius:50%;width:66px;height:66px;top:-20px;left:30px}.cloud:after{width:80px;height:80px;top:-14px;left:auto;right:28px}.cloud.b{background:var(--peach)}
+.tutors{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tutors button{border-radius:20px;padding:8px;font-size:13px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}.tile{aspect-ratio:4/3;border-radius:28px;background:var(--lav);display:grid;place-items:center;overflow:hidden;position:relative;text-align:center;font-size:13px}video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}.tile span{position:absolute;bottom:8px;background:#fffd;border-radius:99px;padding:2px 10px}.ctl button{font-size:13px;padding:8px 12px}
+.bot{width:150px;display:block;margin:auto}.talk .mouth{animation:m .25s infinite alternate}@keyframes m{to{transform:translateY(3px)}}canvas{width:100%;background:#fff;border:2px dashed #d9ccff;border-radius:20px;touch-action:none}pre{background:var(--sky);padding:10px;border-radius:14px;overflow:auto}td{border:1px solid #d9ccff;padding:4px 10px}
+#menu{position:absolute;right:16px;z-index:3;width:230px}.modal{position:fixed;inset:0;background:#3336;display:grid;place-items:center;padding:16px;z-index:5}.modal .card{max-width:360px;text-align:center}#toast{position:fixed;left:16px;right:16px;bottom:16px;background:var(--peach);border-radius:20px;padding:12px;text-align:center;z-index:9}.note{text-align:center;color:#666;font-size:13px}
 </style></head><body>
-<header><b onclick="go('home')">🫧 StudyBubble</b><span><button id="menuBtn" hidden aria-label="Room menu">☰</button><button id="authBtn" onclick="go('auth')">Sign up / Login</button></span></header>
-<div id="menu" class="card stack" hidden><button onclick="$('#private').hidden=false;$('#menu').hidden=true">Ask Personal Doubt</button><button onclick="leave()">Exit Group</button><button onclick="endAll()">End Chat</button></div>
+<header><b onclick="go('home')">🫧 StudyBubble</b><span><button id="menuBtn" hidden aria-label="Room menu">☰</button> <button id="authBtn" onclick="authAction()">Sign up / Login</button></span></header>
+<div id="menu" class="card stack" hidden><button onclick="$('#private').hidden=false;$('#menu').hidden=true">Ask Personal Doubt</button><button onclick="leaveRoom()">Exit Group</button><button onclick="endRoom()">End Chat</button></div>
 <main>
-<section id="home"><div class="cloudframe"><h1>Study with friends,<br>learn with a robot teacher</h1><div class="clouds"><button class="cloud" onclick="go('create')">Create Group</button><button class="cloud b" onclick="go('join')">Join Group</button></div></div></section>
-
-<section id="auth" hidden><form class="card stack" id="af"><h2>Sign up or log in</h2><input type="email" required placeholder="Email" aria-label="Email"><input type="password" required minlength="8" placeholder="Password (8+ characters)" aria-label="Password"><button class="go">Continue</button></form></section>
-
-<section id="join" hidden><form class="card stack" id="jf"><h2>Join your study group</h2><input id="code" required maxlength="6" placeholder="Room code" aria-label="Room code"><button class="go">Join</button></form></section>
-
-<section id="create" hidden><div class="card stack"><h2>Create your group</h2><button onclick="invite()">Invite Friends 💌</button><button class="go" onclick="go('custom')">Customize Room 🎨</button></div></section>
-
-<section id="invite" hidden><div class="card stack"><h2>Room code: <span id="rc"></span></h2><small>Prototype: this code works only in this browser until the server is built.</small><div class="row" id="share"></div><button class="go" onclick="go('custom')">Customize Room</button></div></section>
-
-<section id="custom" hidden><div class="card stack"><h2>Customize room</h2><input id="rn" placeholder="Room name" aria-label="Room name" maxlength="30"><b>Choose tutor</b><div class="tutors" id="tutors"></div><div id="prev"></div><select id="voice" aria-label="Voice"></select><select id="pers" aria-label="Personality"><option>Cheerful</option><option>Calm and patient</option><option>Exam coach</option></select><button onclick="preview()">▶ Preview voice</button><button class="go" onclick="create()">Create</button></div></section>
-
-<section id="prejoin" hidden><div class="card stack"><h2>Check camera and mic</h2><div class="tile"><video id="pv" autoplay muted playsinline></video></div><div class="row"><button class="m" onclick="tog('audio')"></button><button class="c" onclick="tog('video')"></button></div><button class="go" onclick="go('room')">Join Room</button></div></section>
-
-<section id="room" hidden><h3 id="title"></h3>
-<div class="card"><div class="grid"><div class="tile"><video id="me" autoplay muted playsinline></video><span id="you">You</span></div><div class="tile">Waiting for<br>a friend</div><div class="tile">Waiting for<br>a friend</div><div class="tile">Waiting for<br>a friend</div></div>
-<div class="row ctl" style="margin-top:12px"><button class="m" onclick="tog('audio')"></button><button class="c" onclick="tog('video')"></button><button id="hand" onclick="this.classList.toggle('on');$('#you').textContent=this.classList.contains('on')?'You ✋':'You'">✋ Raise hand</button><button onclick="screen_()">🖥 Share screen</button><button id="tm" onclick="timer()">⏱ 25:00</button><button onclick="$('#wb').hidden^=1">✏️ Whiteboard</button></div>
-<video id="scr" autoplay muted playsinline hidden style="transform:none;margin-top:10px"></video>
-<div id="wb" hidden><canvas width="700" height="400"></canvas><button onclick="cx.clearRect(0,0,700,400)">Clear board</button></div></div>
-<div id="tutor" style="text-align:center"></div>
-<div class="card" id="lesson"><h3>Teaching board</h3><p>The voice tutor isn’t connected yet. Lessons will appear here.</p><button onclick="sample()">See a sample lesson layout</button></div></section>
+<section id="home"><div class="cloudframe"><h1>Study with friends,<br>learn with a robot teacher</h1><div class="clouds"><button class="cloud" onclick="go('create')">Create Group</button><button class="cloud b" onclick="go('join')">Join Group</button></div><p id="welcome" class="note"></p></div></section>
+<section id="auth" hidden><form class="card stack" id="authForm"><h2 id="authHeading">Create your account</h2><input id="name" placeholder="Your name" maxlength="40"><input id="email" type="email" required placeholder="Email"><input id="password" type="password" required minlength="8" placeholder="Password (8+ characters)"><button class="go" id="authSubmit">Sign up</button><button type="button" id="authToggle">Already have an account? Log in</button><p class="note">Email confirmation may be required before your first login.</p></form></section>
+<section id="join" hidden><form class="card stack" id="joinForm"><h2>Join your study group</h2><input id="code" required maxlength="6" placeholder="Room code"><button class="go">Join</button></form></section>
+<section id="create" hidden><div class="card stack"><h2>Create your group</h2><button onclick="startInvite()">Invite Friends 💌</button><button class="go" onclick="go('custom')">Customize Room 🎨</button></div></section>
+<section id="invite" hidden><div class="card stack"><h2>Room code: <span id="roomCode"></span></h2><p class="note">Share this code or invitation link with friends.</p><div class="row"><button onclick="copyInvite()">Copy invite</button><a id="wa" target="_blank" rel="noopener"><button type="button">WhatsApp</button></a></div><button class="go" onclick="go('custom')">Customize Room</button></div></section>
+<section id="custom" hidden><div class="card stack"><h2>Customize room</h2><input id="roomName" placeholder="Room name" maxlength="30"><b>Choose tutor</b><div class="tutors" id="tutors"></div><div id="previewBot"></div><select id="voice" aria-label="Voice"></select><select id="personality"><option>Cheerful</option><option>Calm and patient</option><option>Exam coach</option></select><button onclick="previewVoice()">▶ Preview voice</button><button class="go" onclick="createRoom()">Create</button></div></section>
+<section id="prejoin" hidden><div class="card stack"><h2>Check camera and mic</h2><div class="tile"><video id="previewVideo" autoplay muted playsinline></video></div><div class="row"><button class="mic" onclick="toggleMedia('audio')">🔇 Mic off</button><button class="cam" onclick="toggleMedia('video')">🚫 Camera off</button></div><button class="go" onclick="go('room')">Join Room</button></div></section>
+<section id="room" hidden><h3 id="roomTitle"></h3><div class="card"><div class="grid" id="participants"><div class="tile"><video id="myVideo" autoplay muted playsinline></video><span id="myLabel">You</span></div></div><div class="row ctl" style="margin-top:12px"><button class="mic" onclick="toggleMedia('audio')">🔇 Mic off</button><button class="cam" onclick="toggleMedia('video')">🚫 Camera off</button><button id="hand" onclick="this.classList.toggle('on');$('#myLabel').textContent=this.classList.contains('on')?'You ✋':'You'">✋ Raise hand</button><button onclick="shareScreen()">🖥 Share screen</button><button id="timerButton" onclick="toggleTimer()">⏱ 25:00</button><button onclick="$('#whiteboard').hidden=!$('#whiteboard').hidden">✏️ Whiteboard</button></div><video id="screenVideo" autoplay muted playsinline hidden style="transform:none;margin-top:10px"></video><div id="whiteboard" hidden><canvas width="700" height="400"></canvas><button onclick="ctx.clearRect(0,0,700,400)">Clear board</button></div></div><div id="tutor"></div><div class="card" id="lesson"><h3>Teaching board</h3><p>The AI voice tutor and shared lesson board are not connected yet.</p><button onclick="sampleLesson()">See a sample lesson layout</button></div></section>
 </main>
-<div id="private" class="modal" hidden><div class="card"><h2>Personal doubt 🔒</h2><p>The private voice tutor isn’t connected yet. Nothing is being recorded or sent.</p><button class="go" onclick="$('#private').hidden=true">Back to group</button></div></div>
-<div id="ask" class="modal" hidden><div class="card"><h2 id="at"></h2><p id="ap"></p><div class="row"><button onclick="$('#ask').hidden=true">Cancel</button><button class="go" id="ok">Yes, continue</button></div></div></div>
+<div id="private" class="modal" hidden><div class="card"><h2>Personal doubt 🔒</h2><p>Private AI tutoring is not connected yet.</p><button class="go" onclick="$('#private').hidden=true">Back to group</button></div></div>
+<div id="confirm" class="modal" hidden><div class="card"><h2 id="confirmTitle"></h2><p id="confirmText"></p><div class="row"><button onclick="$('#confirm').hidden=true">Cancel</button><button class="go" id="confirmYes">Yes, continue</button></div></div></div>
 <div id="toast" role="status" hidden></div>
 <script>
+/* Supabase browser configuration. Publishable key is designed for browser use with RLS enabled. */
+const SUPABASE_URL='https://yhykwgqbymsspttzeuop.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_kSGGtrV48LMn1UFjP40FMg_c8AXBLf';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 const $=s=>document.querySelector(s),all=s=>document.querySelectorAll(s);
-let R={code:'',name:'',tutor:0,host:false},stream=new MediaStream(),share,tick,left=1500,tt;
-const T=[['Robo','#fff'],['Minty','#DDF5E8'],['Peachy','#FFE9D6']];
+let room={id:null,code:'',name:'',tutor:0,host:false},mode='signup',media=new MediaStream(),screenStream=null,timerId=null,seconds=1500,toastId=null,presence=null,heartbeatId=null;
+const tutors=[['Robo','#fff'],['Minty','#DDF5E8'],['Peachy','#FFE9D6']];
 const bot=c=>`<svg class="bot" viewBox="0 0 120 130" role="img" aria-label="Robot tutor"><path d="M35 30L28 8M85 30L92 8" stroke="#222" stroke-width="4"/><circle cx="28" cy="8" r="6"/><circle cx="92" cy="8" r="6"/><rect x="38" y="86" width="44" height="40" rx="20" fill="${c}" stroke="#222" stroke-width="3"/><rect x="12" y="24" width="96" height="70" rx="32" fill="${c}" stroke="#222" stroke-width="3"/><rect x="23" y="35" width="74" height="47" rx="22" fill="#222"/><circle cx="44" cy="55" r="9" fill="#fff"/><circle cx="76" cy="55" r="9" fill="#fff"/><path class="mouth" d="M51 68q9 8 18 0" fill="none" stroke="#fff" stroke-width="3"/></svg>`;
-function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,4000)}
-function go(v){if(location.hash==='#'+v)show();else location.hash=v}
-const rooms=()=>{try{return JSON.parse(localStorage.getItem('rooms'))||{}}catch(e){return{}}};
-const save=r=>{try{localStorage.setItem('rooms',JSON.stringify(r))}catch(e){}};
-function newRoom(){if(R.code&&R.host)return;const a='ABCDEFGHJKMNPQRSTUVWXYZ23456789';R={code:[...crypto.getRandomValues(new Uint8Array(6))].map(n=>a[n%a.length]).join(''),name:'',tutor:R.tutor,host:true}}
-function keep(){const r=rooms();r[R.code]={name:R.name,tutor:R.tutor,at:Date.now()};save(r)}
-function invite(){newRoom();keep();$('#rc').textContent=R.code;go('invite')}
-function create(){newRoom();R.name=$('#rn').value.trim()||'My study room';keep();go('prejoin')}
-const msg=()=>`Join my StudyBubble room with code ${R.code}`;
-async function copy(n){try{await navigator.clipboard.writeText(msg());toast(n?'Copied. Paste it in '+n+'.':'Copied')}catch(e){toast(msg())}}
-['Copy','WhatsApp','Messages','Instagram','Snapchat'].forEach(n=>{let e;if(n==='WhatsApp'||n==='Messages'){e=document.createElement('a');e.target='_blank';e.onclick=()=>e.href=n==='WhatsApp'?'https://wa.me/?text='+encodeURIComponent(msg()):'sms:?body='+encodeURIComponent(msg());const b=document.createElement('button');b.textContent=n;e.append(b)}else{e=document.createElement('button');e.textContent=n;e.onclick=()=>copy(n==='Copy'?'':n)}$('#share').append(e)});
-T.forEach(([n,c],i)=>{const b=document.createElement('button');b.innerHTML=bot(c)+n+(i?'':' (default)');b.onclick=()=>pick(i);$('#tutors').append(b)});
-function pick(i){R.tutor=i;all('#tutors button').forEach((b,j)=>b.classList.toggle('on',i===j));$('#prev').innerHTML=$('#tutor').innerHTML=bot(T[i][1])}
-function voices(){if(!window.speechSynthesis)return;$('#voice').innerHTML=speechSynthesis.getVoices().filter(v=>v.lang.startsWith('en')).map(v=>`<option>${v.name}</option>`).join('')||'<option>Default voice</option>'}
-function preview(){if(!window.speechSynthesis)return toast('Voice preview isn’t supported in this browser.');const u=new SpeechSynthesisUtterance(`Hi! I am ${T[R.tutor][0]}, your study buddy.`);u.voice=speechSynthesis.getVoices().find(v=>v.name===$('#voice').value)||null;u.onstart=()=>$('#prev').classList.add('talk');u.onend=()=>$('#prev').classList.remove('talk');speechSynthesis.cancel();speechSynthesis.speak(u)}
-function sync(){const has=k=>stream.getTracks().some(t=>t.kind===k);all('.m').forEach(b=>{b.textContent=has('audio')?'🎙 Mic on':'🔇 Mic off';b.classList.toggle('on',has('audio'))});all('.c').forEach(b=>{b.textContent=has('video')?'📷 Camera on':'🚫 Camera off';b.classList.toggle('on',has('video'))});$('#pv').srcObject=$('#me').srcObject=null;$('#pv').srcObject=$('#me').srcObject=stream}
-const fail=e=>toast(e.name==='NotAllowedError'?'Permission blocked. Allow it in your browser’s site settings.':'Not available here. Download the file and run it on localhost.');
-async function tog(k){const t=stream.getTracks().find(t=>t.kind===k);if(t){t.stop();stream.removeTrack(t)}else try{const n=await navigator.mediaDevices.getUserMedia({[k]:true});stream.addTrack(n.getTracks()[0])}catch(e){fail(e)}sync()}
-function stopScreen(){share&&share.getTracks().forEach(t=>t.stop());share=null;$('#scr').hidden=true}
-async function screen_(){if(share)return stopScreen();try{share=await navigator.mediaDevices.getDisplayMedia({video:true});$('#scr').srcObject=share;$('#scr').hidden=false;share.getTracks()[0].onended=stopScreen}catch(e){fail(e)}}
-const clock=()=>$('#tm').textContent='⏱ '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
-function timer(){if(tick){clearInterval(tick);tick=0;return}tick=setInterval(()=>{left--;clock();if(!left){clearInterval(tick);tick=0;left=1500;toast('Time for a break!')}},1000)}
-function reset(){stream.getTracks().forEach(t=>{t.stop();stream.removeTrack(t)});stopScreen();clearInterval(tick);tick=0;left=1500;clock();sync()}
-function confirmBox(t,p,f){$('#menu').hidden=true;$('#at').textContent=t;$('#ap').textContent=p;$('#ok').onclick=()=>{$('#ask').hidden=true;f()};$('#ask').hidden=false}
-function out(){reset();R={code:'',name:'',tutor:0,host:false};pick(0);go('home')}
-function leave(){confirmBox('Exit group?','You will leave this room. Others can keep studying.',out)}
-function endAll(){if(!R.host){$('#menu').hidden=true;return toast('Only the host can end the session.')}confirmBox('End for everyone?','This closes the room for all participants.',()=>{const r=rooms();delete r[R.code];save(r);out()})}
-function sample(){$('#lesson').innerHTML='<h3>Sample layout: classes and objects</h3><p>A class is a blueprint. An object is one thing built from it.</p><pre>class Dog:\n    def bark(self):\n        print("Woof")\n\nDog().bark()</pre><table><tr><td>Class</td><td>Dog</td></tr><tr><td>Method</td><td>bark</td></tr></table>'}
-$('#af').onsubmit=e=>{e.preventDefault();toast('Accounts aren’t connected yet, so nothing was saved.')};
-$('#jf').onsubmit=e=>{e.preventDefault();const c=$('#code').value.trim().toUpperCase(),r=rooms()[c];if(!r||Date.now()-r.at>864e5)return toast('That code is invalid or expired. Check it with your friend.');R={code:c,name:r.name||'Study room',tutor:r.tutor,host:false};pick(r.tutor);go('prejoin')};
-$('#menuBtn').onclick=()=>$('#menu').hidden^=1;
-const cv=$('canvas'),cx=cv.getContext('2d');let down;cx.lineWidth=4;cx.lineCap='round';cx.strokeStyle='#333';
-const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*700/r.width,(e.clientY-r.top)*400/r.height]};
-cv.onpointerdown=e=>{down=1;cx.beginPath();cx.moveTo(...pt(e))};cv.onpointermove=e=>{if(down){cx.lineTo(...pt(e));cx.stroke()}};cv.onpointerup=cv.onpointercancel=()=>down=0;
-function show(){let v=location.hash.slice(1);if(!$('section#'+(v||'home'))||(['room','prejoin','invite'].includes(v)&&!R.code))v='home';v=v||'home';all('section').forEach(s=>s.hidden=s.id!==v);$('#menuBtn').hidden=v!=='room';$('#authBtn').hidden=v==='room';$('#menu').hidden=$('#private').hidden=$('#ask').hidden=true;$('#title').textContent=R.name+' (code '+R.code+')';if(!['room','prejoin'].includes(v))reset();window.scrollTo(0,0)}
-onhashchange=show;voices();if(window.speechSynthesis)speechSynthesis.onvoiceschanged=voices;pick(0);sync();show();
+function toast(s){$('#toast').textContent=s;$('#toast').hidden=false;clearTimeout(toastId);toastId=setTimeout(()=>$('#toast').hidden=true,5000)}
+function go(id){if(location.hash==='#'+id)showPage();else location.hash=id}
+async function currentUser(){const {data,error}=await db.auth.getUser();if(error)throw error;return data.user}
+async function needLogin(){try{if(await currentUser())return true}catch(e){toast(e.message)}toast('Please sign up or log in first.');go('auth');return false}
+function authMode(m){mode=m;$('#authHeading').textContent=m==='signup'?'Create your account':'Welcome back';$('#authSubmit').textContent=m==='signup'?'Sign up':'Log in';$('#name').hidden=m!=='signup';$('#name').required=m==='signup';$('#authToggle').textContent=m==='signup'?'Already have an account? Log in':'New here? Create an account'}
+async function updateHeader(){try{const u=await currentUser();$('#authBtn').textContent=u?'Log out':'Sign up / Login';$('#welcome').textContent=u?'Signed in as '+(u.user_metadata?.name||u.email):'Create a free account to study with friends.'}catch(e){console.warn(e)}}
+async function authAction(){try{if(await currentUser()){await db.auth.signOut();toast('Logged out.');updateHeader();go('home')}else go('auth')}catch(e){toast(e.message)}}
+$('#authForm').addEventListener('submit',async e=>{e.preventDefault();const b=$('#authSubmit');b.disabled=true;try{const email=$('#email').value.trim(),password=$('#password').value;if(mode==='signup'){const {data,error}=await db.auth.signUp({email,password,options:{data:{name:$('#name').value.trim()}}});if(error)throw error;if(data.session){toast('Account created and signed in.');go('home')}else toast('Account created. Check your email to confirm, then log in.')}else{const {error}=await db.auth.signInWithPassword({email,password});if(error)throw error;toast('Logged in successfully.');go('home')}await updateHeader()}catch(e){toast(e.message||'Authentication failed.')}finally{b.disabled=false}});
+$('#authToggle').onclick=()=>authMode(mode==='signup'?'login':'signup');
+function parseRoom(data){let v=Array.isArray(data)?data[0]:data;if(typeof v==='string')return {id:v};if(v&&typeof v==='object'){if(v.room&&typeof v.room==='object')v=v.room;return {id:v.id||v.room_id||v.roomid||null,code:v.code||v.room_code||v.invite_code||null,name:v.name||v.room_name||null}}return {}}
+async function createRoom(){if(!await needLogin())return;const name=$('#roomName').value.trim()||'My study room';const {data,error}=await db.rpc('create_room',{p_name:name,p_tutor:tutors[room.tutor][0]});if(error){toast('Create room failed: '+error.message);return}const v=parseRoom(data);room={...room,id:v.id,code:v.code||'',name:v.name||name,host:true};if(!room.code){toast('Room was created, but the RPC response did not include a room code. We need to match its SQL return fields before joining.');console.log('create_room response:',data);return}$('#roomCode').textContent=room.code;go('prejoin')}
+async function joinRoom(code){if(!await needLogin())return;const c=code.trim().toUpperCase();if(!/^[A-Z0-9]{6}$/.test(c)){toast('Enter the six-character room code.');return}const {data,error}=await db.rpc('join_room',{p_code:c});if(error){toast('Join room failed: '+error.message);return}const v=parseRoom(data);room={...room,id:v.id,code:c,name:v.name||'Study room',tutor:0,host:false};chooseTutor(0);go('prejoin')}
+$('#joinForm').addEventListener('submit',e=>{e.preventDefault();joinRoom($('#code').value)});
+function inviteText(){return `Join my StudyBubble room with code ${room.code}\n${location.origin+location.pathname}?code=${room.code}`}
+async function copyInvite(){try{await navigator.clipboard.writeText(inviteText());toast('Invite copied!')}catch(e){toast(inviteText())}}
+function startInvite(){toast('Create your room first, then share its invitation.');go('custom')}
+tutors.forEach(([n,c],i)=>{const b=document.createElement('button');b.innerHTML=bot(c)+n+(i?'':' (default)');b.onclick=()=>chooseTutor(i);$('#tutors').append(b)});
+function chooseTutor(i){room.tutor=i;all('#tutors button').forEach((b,j)=>b.classList.toggle('on',i===j));$('#previewBot').innerHTML=$('#tutor').innerHTML=bot(tutors[i][1])}
+function fillVoices(){if(!window.speechSynthesis)return;$('#voice').innerHTML=speechSynthesis.getVoices().filter(v=>v.lang.startsWith('en')).map(v=>`<option>${v.name}</option>`).join('')||'<option>Default voice</option>'}
+function previewVoice(){if(!window.speechSynthesis)return toast('Voice preview is not supported.');const u=new SpeechSynthesisUtterance(`Hi! I am ${tutors[room.tutor][0]}, your study buddy.`);u.voice=speechSynthesis.getVoices().find(v=>v.name===$('#voice').value)||null;speechSynthesis.cancel();speechSynthesis.speak(u)}
+function updateMediaUI(){const has=k=>media.getTracks().some(t=>t.kind===k&&t.enabled);all('.mic').forEach(b=>{b.textContent=has('audio')?'🎙 Mic on':'🔇 Mic off';b.classList.toggle('on',has('audio'))});all('.cam').forEach(b=>{b.textContent=has('video')?'📷 Camera on':'🚫 Camera off';b.classList.toggle('on',has('video'))});$('#previewVideo').srcObject=media;$('#myVideo').srcObject=media}
+async function toggleMedia(kind){const track=media.getTracks().find(t=>t.kind===kind);if(track){track.enabled=!track.enabled}else{try{const s=await navigator.mediaDevices.getUserMedia({[kind]:true});media.addTrack(s.getTracks()[0])}catch(e){toast(e.name==='NotAllowedError'?'Camera/mic permission was blocked.':'Camera or microphone is unavailable.')}}updateMediaUI()}
+function stopScreen(){if(screenStream)screenStream.getTracks().forEach(t=>t.stop());screenStream=null;$('#screenVideo').hidden=true}
+async function shareScreen(){if(screenStream){stopScreen();return}try{screenStream=await navigator.mediaDevices.getDisplayMedia({video:true});$('#screenVideo').srcObject=screenStream;$('#screenVideo').hidden=false;screenStream.getVideoTracks()[0].onended=stopScreen}catch(e){toast('Screen sharing was cancelled or unavailable.')}}
+function updateClock(){$('#timerButton').textContent='⏱ '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')}
+function toggleTimer(){if(timerId){clearInterval(timerId);timerId=null;return}timerId=setInterval(()=>{seconds--;updateClock();if(seconds<=0){clearInterval(timerId);timerId=null;seconds=1500;updateClock();toast('Time for a break!')}},1000)}
+async function stopPresence(){if(heartbeatId){clearInterval(heartbeatId);heartbeatId=null}if(presence){await db.removeChannel(presence);presence=null}}
+async function startPresence(){await stopPresence();if(!room.id)return;let u;try{u=await currentUser()}catch(e){return}if(!u)return;presence=db.channel('room:'+room.id,{config:{presence:{key:u.id}}});presence.on('presence',{event:'sync'},()=>{const grid=$('#participants');grid.querySelectorAll('[data-remote]').forEach(n=>n.remove());Object.values(presence.presenceState()).flat().forEach(p=>{if(p.user_id===u.id)return;const tile=document.createElement('div');tile.className='tile';tile.dataset.remote='1';tile.textContent=p.name||'Study partner';grid.append(tile)})});presence.subscribe(async status=>{if(status==='SUBSCRIBED'){await presence.track({user_id:u.id,name:u.user_metadata?.name||u.email?.split('@')[0]||'Student'});heartbeatId=setInterval(()=>db.rpc('ping',{p_room:room.id}).then(({error})=>{if(error)console.warn('heartbeat',error.message)}),45000)}})}
+function confirmAction(title,text,fn){$('#confirmTitle').textContent=title;$('#confirmText').textContent=text;$('#confirmYes').onclick=()=>{$('#confirm').hidden=true;fn()};$('#confirm').hidden=false}
+async function leaveRoom(){confirmAction('Exit group?','You will leave this room. Others can keep studying.',async()=>{await stopPresence();if(room.id){const {error}=await db.rpc('leave_room',{p_room:room.id});if(error)toast('Leave warning: '+error.message)}resetRoom();go('home')})}
+async function endRoom(){if(!room.host){$('#menu').hidden=true;toast('Only the host can end the session.');return}confirmAction('End for everyone?','This closes the room for all participants.',async()=>{const {error}=await db.rpc('end_room',{p_room:room.id});if(error)toast('End room failed: '+error.message);else toast('Room ended.');await stopPresence();resetRoom();go('home')})}
+function resetRoom(){media.getTracks().forEach(t=>t.stop());media=new MediaStream();stopScreen();if(timerId)clearInterval(timerId);timerId=null;seconds=1500;updateClock();updateMediaUI();room={id:null,code:'',name:'',tutor:0,host:false}}
+function sampleLesson(){$('#lesson').innerHTML='<h3>Sample layout: classes and objects</h3><p>A class is a blueprint. An object is one thing built from it.</p><pre>class Dog:\\n    def bark(self):\\n        print("Woof")\\n\\nDog().bark()</pre><table><tr><td>Class</td><td>Dog</td></tr><tr><td>Method</td><td>bark</td></tr></table>'}
+$('#menuBtn').onclick=()=>$('#menu').hidden=!$('#menu').hidden;
+const canvas=$('canvas'),ctx=canvas.getContext('2d');let drawing=false;ctx.lineWidth=4;ctx.lineCap='round';ctx.strokeStyle='#333';function point(e){const r=canvas.getBoundingClientRect();return [(e.clientX-r.left)*700/r.width,(e.clientY-r.top)*400/r.height]}canvas.onpointerdown=e=>{drawing=true;ctx.beginPath();ctx.moveTo(...point(e))};canvas.onpointermove=e=>{if(drawing){ctx.lineTo(...point(e));ctx.stroke()}};canvas.onpointerup=canvas.onpointercancel=()=>drawing=false;
+function showPage(){let id=location.hash.slice(1)||'home';if(!$('section#'+id)||(['room','prejoin','invite'].includes(id)&&!room.code))id='home';all('main>section').forEach(s=>s.hidden=s.id!==id);$('#menuBtn').hidden=id!=='room';$('#authBtn').hidden=id==='room';$('#menu').hidden=$('#private').hidden=$('#confirm').hidden=true;$('#roomTitle').textContent=room.name+' (code '+room.code+')';if(id==='room')startPresence();else stopPresence();window.scrollTo(0,0)}
+window.addEventListener('hashchange',showPage);window.addEventListener('beforeunload',()=>{media.getTracks().forEach(t=>t.stop());if(heartbeatId)clearInterval(heartbeatId)});
+async function init(){authMode('signup');fillVoices();if(window.speechSynthesis)speechSynthesis.onvoiceschanged=fillVoices;chooseTutor(0);updateMediaUI();try{await updateHeader();db.auth.onAuthStateChange(()=>updateHeader())}catch(e){toast('Supabase connection error: '+e.message)}const code=new URLSearchParams(location.search).get('code');if(code){$('#code').value=code.toUpperCase();go('join')}else showPage()}
+init();
 </script></body></html>
-<!-- GitHub Pages deployment test -->
